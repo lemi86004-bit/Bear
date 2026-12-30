@@ -1,7 +1,9 @@
 require('dotenv').config();
 const { Client, GatewayIntentBits, SlashCommandBuilder, REST, Routes } = require('discord.js');
 const { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerStatus, VoiceConnectionStatus, getVoiceConnection } = require('@discordjs/voice');
-const play = require('play-dl');
+const { exec } = require('child_process');
+const util = require('util');
+const execAsync = util.promisify(exec);
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMessages]
@@ -49,8 +51,9 @@ async function playNext(interaction) {
   if (queue.length === 0) return;
   const track = queue[0];
   try {
-    const stream = await play.stream(track.url);
-    const resource = createAudioResource(stream.stream, { inputType: stream.type });
+   const { stdout } = await execAsync(`yt-dlp -f bestaudio -g "${track.url}"`);
+const resource = createAudioResource(stdout.trim());
+   
     player.play(resource);
     player.once(AudioPlayerStatus.Idle, () => {
       queue.shift();
@@ -79,16 +82,24 @@ client.on('interactionCreate', async (interaction) => {
     const query = interaction.options.getString('query');
     let url = query;
     let title = query;
-    try {
+    try { 
       if (!query.startsWith('http')) {
-        const results = await play.search(query, { limit: 1 });
-        if (results.length === 0) return interaction.followUp('Không tìm thấy bài này!');
-        url = results[0].url;
-        title = results[0].title;
-      } else {
-        const info = await play.video_info(query).catch(() => null);
-        if (info) title = info.video_details.title;
-      }
+  const { stdout } = await execAsync(`yt-dlp "ytsearch1:${query}" --get-title --get-url`);
+  const lines = stdout.trim().split('\n');
+  title = lines[0] || query;
+  url = lines[1] || query;
+} else {
+  const { stdout } = await execAsync(`yt-dlp --get-title "${query}"`);
+  title = stdout.trim() || query;
+}
+      
+       
+        
+        
+     
+      
+      
+      
       queue.push({ url, title });
       if (queue.length === 1 && player.state.status !== 'playing') {
         await playNext(interaction);
