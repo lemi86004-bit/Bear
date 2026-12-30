@@ -3,6 +3,7 @@ const { Client, GatewayIntentBits, SlashCommandBuilder, REST, Routes } = require
 const { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerStatus, VoiceConnectionStatus, getVoiceConnection } = require('@discordjs/voice');
 const { exec } = require('child_process');
 const util = require('util');
+const execAsync = util.promisify(exec);
 const { spawn } = require('child_process');
 const { StreamType } = require('@discordjs/voice');
 const client = new Client({
