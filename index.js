@@ -108,5 +108,5 @@ client.on('interactionCreate', async interaction => {
     if (queue.length === 0) return interaction.reply('Hàng đợi trống!');
     return interaction.reply('🎵 Hàng đợi:\n' + queue.map((q, i) => `${i + 1}. ${q.title}`).join('\n'));
   }
-});
+});const TOKEN = process.env.BOT_TOKEN;
 
