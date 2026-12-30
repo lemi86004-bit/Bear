@@ -51,7 +51,8 @@ async function playNext(interaction) {
   if (queue.length === 0) return;
   const track = queue[0];
   try {
-   const ytdlp = spawn('yt-dlp', ['-f', 'bestaudio', '-o', '-', track.url]);
+  const ytdlp = spawn('yt-dlp', ['--no-playlist', '--no-check-certificate', '--extractor-args', 'youtube:player_client=android', '-f', 'bestaudio[ext=m4a]/bestaudio/best', '-o', '-', track.url]);
+ytdlp.stderr.on('data', d => console.log('yt-dlp lỗi:', d.toString()));
 const resource = createAudioResource(ytdlp.stdout, { inputType: StreamType.Arbitrary });
 
    
