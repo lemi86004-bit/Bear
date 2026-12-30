@@ -1,3 +1,4 @@
+const TOKEN = process.env.BOT_TOKEN;
 const { Client, GatewayIntentBits, SlashCommandBuilder, REST, Routes } = require('discord.js');
 const { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerStatus, getVoiceConnection } = require('@discordjs/voice');
 const { spawn } = require('child_process');
@@ -110,4 +111,3 @@ client.on('interactionCreate', async interaction => {
   }
 });
 
-const TOKEN = process.env.BOT_TOKEN;
