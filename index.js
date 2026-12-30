@@ -3,8 +3,8 @@ const { Client, GatewayIntentBits, SlashCommandBuilder, REST, Routes } = require
 const { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerStatus, VoiceConnectionStatus, getVoiceConnection } = require('@discordjs/voice');
 const { exec } = require('child_process');
 const util = require('util');
-const execAsync = util.promisify(exec);
-
+const { spawn } = require('child_process');
+const { StreamType } = require('@discordjs/voice');
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMessages]
 });
@@ -51,8 +51,9 @@ async function playNext(interaction) {
   if (queue.length === 0) return;
   const track = queue[0];
   try {
-   const { stdout } = await execAsync(`yt-dlp -f bestaudio -g "${track.url}"`);
-const resource = createAudioResource(stdout.trim());
+   const ytdlp = spawn('yt-dlp', ['-f', 'bestaudio', '-o', '-', track.url]);
+const resource = createAudioResource(ytdlp.stdout, { inputType: StreamType.Arbitrary });
+
    
     player.play(resource);
     player.once(AudioPlayerStatus.Idle, () => {
